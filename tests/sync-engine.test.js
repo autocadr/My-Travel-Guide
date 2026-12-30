@@ -162,6 +162,29 @@ test('권한 오류를 알리고, 로그아웃하면 기기 기록은 남고 더
   assert.equal(s.commits, n); assert.equal(a.ids(), 'a,b,c'); assert.equal(a.state, 'off');
 });
 
+test('앱이 열려 있는 채로 사이트 데이터를 지워도 계정 기록은 남고 다시 받아 온다', async () => {
+  const { s, a, b } = await pair();
+  a.add('b'); await a.tick();
+  a.ls = {}; await a.tick(); await b.tick();
+  assert.deepEqual(Object.keys(s.docs('u1')).filter(k => k.startsWith('ledger_')), ['ledger_a', 'ledger_b']);
+  assert.equal(a.ids(), 'a,b'); assert.equal(b.ids(), 'a,b'); assert.equal(a.state, 'ok');
+  a.set('ledger', [{ id: 'b', a: 1 }]); await a.tick(); assert.equal(b.ids(), 'b');
+});
+
+test('올리는 도중에 사이트 데이터를 지워도 계정 기록은 남는다', async () => {
+  const { s, a, b } = await pair();
+  a.before = () => { a.ls = {}; };
+  a.add('b'); await a.tick(); await a.tick(); await b.tick();
+  assert.equal(b.ids(), 'a,b'); assert.equal(a.ids(), 'a,b'); assert.ok(s.docs('u1').ledger_a);
+});
+
+test('오프라인에서 지운 뒤 새로 적으면 섞거나 지우지 않고 묻는다', async () => {
+  const { s, a } = await pair();
+  a.net(false); a.ls = {}; await a.tick(); a.add('new'); await a.tick();
+  a.net(true); await settle();
+  assert.equal(a.state, 'choose'); assert.ok(s.docs('u1').ledger_a); assert.equal(a.ids(), 'new');
+});
+
 test('무작위: 기기 3대가 오프라인을 오가며 고쳐도 같아지고, 적은 기록이 사라지지 않는다', async () => {
   for (let seed = 1; seed <= 150; seed++) {
     let x = seed * 7919; const rnd = n => (x = (x * 1103515245 + 12345) % 2147483648) % 2147483647 % n;

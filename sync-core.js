@@ -184,6 +184,9 @@
 
     /* 기기에서 바뀐 것과 바뀐 때를 적어 둡니다. 로그아웃이나 오프라인 중에도 불러도 됩니다. */
     function look() {
+      /* 맞춘 기록(meta)까지 사라졌다면 브라우저에서 사이트 데이터를 통째로 지운 것입니다.
+         사용자가 기록을 하나씩 지운 것이 아니므로, 처음 쓰는 기기처럼 계정에서 다시 받습니다. */
+      if (meta.uid && store.getItem(o.metaKey) == null) meta = load();
       var ids = vaultIds(), fresh = meta.vids ? ids.filter(function (id) { return meta.vids.indexOf(id) < 0; }) : [], dirty = false;
       if (fresh.length) meta.epoch = fresh.map(function (id) { return { id: id }; }).sort(idOrder).pop().id;
       if (!meta.vids || meta.vids.join() !== ids.join()) { meta.vids = ids; dirty = true; }
