@@ -155,7 +155,7 @@
       '⚠️ 맞추지 못했어요. 잠시 뒤 자동으로 다시 할게요. (' + detail + ')';
     return '🔄 계정의 기록을 확인하는 중이에요…';
   }
-  function sideText(s) { return (s.city || '여행지 미정') + ' · 가계부 ' + s.ledger + '건 · 일기 ' + s.journal + '개 · 지난 여행 ' + s.vault + '개'; }
+  function sideText(s) { return (s.city || '여행지 미정') + ' · 가계부 ' + s.ledger + '건 · 지난 여행 ' + s.vault + '개'; }
   function draw(failed) {
     box.hidden = screen !== 'settings';
     if (note) note.hidden = state !== 'choose' || screen === 'settings';
@@ -189,7 +189,7 @@
       box.appendChild(button('로그아웃', 'g-sync-sub', logout));
       box.appendChild(el('p', 'g-sync-small', '로그아웃해도 이 기기의 기록은 지워지지 않아요.'));
     }
-    box.appendChild(el('p', 'g-sync-small', '🔒 예약번호, 아이 정보, 여권 만료일, 서류 사진, Gemini 키는 올리지 않아요. 이 기기에만 남아요.'));
+    box.appendChild(el('p', 'g-sync-small', '🔒 예약번호, 아이 정보, 여권 만료일, Gemini 키는 올리지 않아요. 이 기기에만 남아요.'));
     if (had) Array.prototype.some.call(box.querySelectorAll('button'), function (x) { if (x.textContent === had) { x.focus({ preventScroll: true }); return true; } });
   }
   document.addEventListener('tvk-screen', function (e) {
