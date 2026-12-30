@@ -320,6 +320,15 @@
         settle(choose(opt), local);
         return true;
       },
+      /* 어느 쪽을 쓸지 고를 때 보여 줄 요약 */
+      sides: function () {
+        if (!remote) return null;
+        var sum = function (d) {
+          var n = function (k) { return Object.keys(d).filter(function (id) { return id.indexOf(k + '_') === 0; }).length; };
+          return { city: tripOf(d, o.def && o.def()).city || '', ledger: n('ledger'), journal: n('journal'), vault: n('vault') };
+        };
+        return { device: sum(flatten(read)), account: sum(texts()) };
+      },
       state: function () { return state; }
     };
   }

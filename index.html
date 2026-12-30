@@ -741,6 +741,10 @@ window.TravelKit={
  mount:function(name,el){return mount(name,el);},
  stats:function(){var sc=safetyCount(),p=pack();return {version:'1.0',mounted:mounted.map(function(e){return e.__tvk;}),features:feats(),screens:Object.keys(SCR),trip:trip(),parts:Object.keys(p.parts||{}),safety:sc,storage:storageOk,offMode:OFF};},
  onChange:onChange,go:go,onGo:onGo,boot:boot,
+ /* 동기화(sync.js)용: 기록이 바뀐 뒤 화면을 다시 그리고, 여행이 바뀌면 예약번호 같은 기기 전용 정보도 보관함과 함께 옮김 */
+ syncPriv:function(){return privHas();},
+ syncApply:function(i){var sw=!!(i&&i.swapped);if(sw){if(i.archivedId)privArchive(i.archivedId);privClear();if(i.restoredId)privRestore(i.restoredId);['rate','wx'].forEach(function(k){try{localStorage.removeItem(KEY+k);}catch(e){}delete mem[k];});UI.settings.d=null;UI.settings.gres=null;}
+  emit(sw?'trip':'sync');if(sw){fetchRate().catch(function(){});fetchWx().catch(function(){});}},
  loadPack:function(t,all){var r=readPack(t);if(r.ok)applyPack(r,!!all);return r;},
  selftest:function(){var rows=runSelftest();return {pass:rows.filter(function(r){return r.ok;}).length,warn:rows.filter(function(r){return r.warn;}).length,fail:rows.filter(function(r){return !r.ok&&!r.warn;}).length,rows:rows};},
  vault:function(){return vaultList();},packPrompt:function(p){return packPrompt(p,true);},hasKey:function(){return !!gKey();},
@@ -1446,6 +1450,24 @@ body{
   background:var(--point);color:var(--on-point);font-weight:700;
 }
 
+/* 동기화 */
+.g-sync{margin:0 0 20px;padding:20px;border:1px solid var(--line);border-radius:var(--round);background:var(--card)}
+.g-sync h2{margin:0 0 8px;font-size:22px;line-height:1.35;letter-spacing:-.02em}
+.g-sync p{margin:0 0 14px}
+.g-sync .g-sync-who{font-weight:700;overflow-wrap:anywhere;margin-bottom:4px}
+.g-sync .g-sync-small{margin:12px 0 0;font-size:16px;line-height:1.5;color:var(--sub)}
+.g-sync .g-sync-bad{padding:12px 14px;border-radius:var(--round);background:var(--no);font-size:16px}
+.g-sync-main,.g-sync-sub,.g-sync-pick{
+  display:block;width:100%;min-height:52px;padding:10px 16px;border:2px solid var(--point);border-radius:var(--round);
+  background:var(--point);color:var(--on-point);font-weight:700;
+}
+.g-sync-main:disabled{background:var(--soft);color:var(--sub);border-color:var(--line);cursor:default}
+.g-sync-sub{background:var(--card);color:var(--point)}
+.g-sync-pick{margin:0 0 12px;padding:14px 16px;background:var(--soft);color:var(--ink);text-align:left}
+.g-sync-pick strong,.g-sync-pick span{display:block}
+.g-sync-pick span{font-size:16px;font-weight:400;color:var(--sub)}
+.g-sync-note{display:block;width:100%;min-height:52px;text-align:left;background:var(--soft);color:var(--ink);border-color:var(--point)}
+
 /* 아래쪽 탭: 노선도 위를 열차가 움직입니다 */
 .g-tabs{
   position:fixed;left:0;right:0;bottom:0;z-index:20;max-width:760px;margin:0 auto;
@@ -1499,6 +1521,7 @@ body{
     <p class="g-note off" id="gOff" hidden>📴 오프라인 모드예요. 휴대폰에 담아 둔 내용으로 보여 드려요.</p>
     <p class="g-note warn" id="gStorage" hidden>⚠️ 지금은 기록이 저장되지 않을 수 있어요. 설정에서 백업을 확인해 주세요.</p>
   </div>
+  <button type="button" class="g-btn g-note g-sync-note" id="gSyncNote" data-nav="settings" hidden>☁️ 이 기기와 계정의 기록이 달라요. 눌러서 어느 쪽을 쓸지 골라 주세요.</button>
 
   <section class="g-trip" id="gTrip" aria-label="내 여행">
     <div class="g-trip-head">
@@ -1546,6 +1569,7 @@ body{
     </button>
   </div>
 
+  <section class="g-sync" id="gSync" aria-label="내 기기끼리 맞추기" hidden></section>
   <div id="gView"></div>
 </main>
 
@@ -1693,6 +1717,7 @@ body{
     $("gTrain").style.transform = "translateX(" + s.tab * 100 + "%)";
 
     drawPart(name);
+    document.dispatchEvent(new CustomEvent("tvk-screen", {detail:name}));
     var main = $("gMain");
     main.classList.remove("g-fade");
     void main.offsetWidth;
@@ -1712,5 +1737,8 @@ body{
   show("home");
 })();
 </script>
+<script src="sync-config.js"></script>
+<script src="sync-core.js"></script>
+<script src="sync.js"></script>
 </body>
 </html>

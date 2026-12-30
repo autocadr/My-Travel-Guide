@@ -95,6 +95,7 @@ test('양쪽에 기록이 있으면 고르기 전에는 아무것도 바뀌지 �
   const srv = JSON.stringify(s.data), records = () => JSON.stringify(Object.entries(b.ls).filter(([k]) => k !== 'meta')), loc = records();
   await b.login(); await b.tick();
   assert.equal(b.state, 'choose'); assert.equal(JSON.stringify(s.data), srv); assert.equal(records(), loc);
+  assert.deepEqual(b.engine.sides(), { device: { city: '도쿄', ledger: 1, journal: 0, vault: 0 }, account: { city: '후쿠오카', ledger: 1, journal: 0, vault: 0 } });
   b.engine.choose('device'); await settle();
   assert.equal(a.get('trip').city, '도쿄'); assert.equal(a.ids(), 'z');
   assert.equal(a.get('vault')[0].d.ledger[0].id, 'a'); assert.equal(a.state, 'ok'); assert.equal(b.state, 'ok');
