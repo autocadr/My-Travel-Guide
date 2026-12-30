@@ -1,7 +1,7 @@
 {
   "id": "./",
   "name": "나의 여행 가이드",
-  "short_name": "포켓 여행",
+  "short_name": "나의 여행",
   "description": "일정, 환율, 회화, 안전 정보를 오프라인에서도 보는 여행 가이드",
   "lang": "ko",
   "start_url": "./",
